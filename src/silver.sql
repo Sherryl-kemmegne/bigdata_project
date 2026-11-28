@@ -6,10 +6,10 @@
 CREATE OR REPLACE MACRO nr(x) AS NULLIF(NULLIF(NULLIF(trim(replace(x, chr(160), '')), ''), '-1'), 'N/A');
 CREATE OR REPLACE MACRO toint(x) AS TRY_CAST(nr(x) AS INTEGER);
 
-CREATE OR REPLACE VIEW raw_caract AS SELECT * FROM read_csv('{bronze}/caract-2024-dep75.csv', delim=';', quote='"', header=true, all_varchar=true);
-CREATE OR REPLACE VIEW raw_lieux AS SELECT * FROM read_csv('{bronze}/lieux-2024-dep75.csv', delim=';', quote='"', header=true, all_varchar=true);
-CREATE OR REPLACE VIEW raw_usagers AS SELECT * FROM read_csv('{bronze}/usagers-2024-dep75.csv', delim=';', quote='"', header=true, all_varchar=true);
-CREATE OR REPLACE VIEW raw_vehicules AS SELECT * FROM read_csv('{bronze}/vehicules-2024-dep75.csv', delim=';', quote='"', header=true, all_varchar=true);
+CREATE OR REPLACE VIEW raw_caract AS SELECT * FROM read_csv('{bronze}/caract-2024-dep75.csv', delim=';', quote='"', header=true, all_varchar=true, hive_partitioning=false);
+CREATE OR REPLACE VIEW raw_lieux AS SELECT * FROM read_csv('{bronze}/lieux-2024-dep75.csv', delim=';', quote='"', header=true, all_varchar=true, hive_partitioning=false);
+CREATE OR REPLACE VIEW raw_usagers AS SELECT * FROM read_csv('{bronze}/usagers-2024-dep75.csv', delim=';', quote='"', header=true, all_varchar=true, hive_partitioning=false);
+CREATE OR REPLACE VIEW raw_vehicules AS SELECT * FROM read_csv('{bronze}/vehicules-2024-dep75.csv', delim=';', quote='"', header=true, all_varchar=true, hive_partitioning=false);
 
 -- One row per accident.
 CREATE OR REPLACE TABLE silver_caract AS
