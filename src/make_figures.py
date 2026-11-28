@@ -49,17 +49,17 @@ def main():
     names = [n for n in fit.params.index[1:]]
     names.sort(key=lambda n: fit.params[n])
 
-    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 3.3), gridspec_kw={"width_ratios": [1, 1.25]})
+    fig, (a, b) = plt.subplots(1, 2, figsize=(8.4, 3.3), gridspec_kw={"width_ratios": [1, 1.25]})
     y = range(len(rows))
     a.barh(list(y), [r[3] for r in rows], color="#4c78a8")
     a.errorbar([r[3] for r in rows], list(y), xerr=[[r[3] - r[4] for r in rows], [r[5] - r[3] for r in rows]],
                fmt="none", ecolor="black", capsize=3, lw=1)
-    a.set_yticks(list(y), [NAMES[r[0]] for r in rows], fontsize=8)
-    a.set_xlabel("people seriously injured (%), 95% interval", fontsize=8)
-    a.set_title("Serious-injury rate by vehicle group", fontsize=9)
+    a.set_yticks(list(y), [NAMES[r[0]] for r in rows], fontsize=9)
+    a.set_xlabel("people seriously injured (%), 95% interval", fontsize=9)
+    a.set_title("Serious-injury rate by vehicle group", fontsize=10)
     for yi, r in zip(y, rows):
-        a.text(r[5] + 0.3, yi, f"{r[3]:.1f}% (n={r[1]})", va="center", fontsize=7)
-    a.set_xlim(0, 21)
+        a.text(r[5] + 0.3, yi, f"{r[3]:.1f}% (n={r[1]})", va="center", fontsize=8)
+    a.set_xlim(0, 24)
 
     y2 = range(len(names))
     for yi, n in zip(y2, names):
@@ -67,9 +67,9 @@ def main():
         b.plot(math.exp(fit.params[n]), yi, "o", color="#e45756" if ci.loc[n, 0] > 0 or ci.loc[n, 1] < 0 else "grey")
     b.axvline(1, color="grey", ls="--", lw=0.8)
     b.set_xscale("log")
-    b.set_yticks(list(y2), [NICE.get(label(n), label(n)) for n in names], fontsize=8)
-    b.set_xlabel("odds ratio (log scale); red = interval excludes 1", fontsize=8)
-    b.set_title("Model A: odds ratios (reference: car or van, limit 30, daytime)", fontsize=9)
+    b.set_yticks(list(y2), [NICE.get(label(n), label(n)) for n in names], fontsize=9)
+    b.set_xlabel("odds ratio (log scale); red = interval excludes 1", fontsize=9)
+    b.set_title("Model A odds ratios (ref.: car or van, limit 30, day)", fontsize=10)
     fig.tight_layout()
     out = Path(args.out) / "serious_injury_factors.png"
     fig.savefig(out, dpi=200)
