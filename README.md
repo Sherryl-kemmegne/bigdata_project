@@ -4,7 +4,7 @@
 
 **Prérequis :** un compte Onyxia (https://onyxia.adm.adaltas.cloud) avec un service `vscode-pyspark` lancé (Python 3.13, Java 21, PySpark 4.1.1 ; 4 CPU / 4 Gi utilisés), votre profil S3 collé dans le terminal (Données > paramètres du profil), et `pip install --user duckdb boto3 pandas scipy statsmodels matplotlib`.
 
-**Jeu de données :** « Bases de données annuelles des accidents corporels de la circulation routière », année 2024 (https://www.data.gouv.fr/fr/datasets/53698f4ca3a729239d2036df/), Licence Ouverte, téléchargé le 2026-11-28. Fichiers complets : 33,8 Mo. **Sous-ensemble utilisé : département 75 (Paris), 4 191 accidents, 2 731 148 octets (2,73 Mo)**, extrait par `src/filter_subset.py` (sous-ensemble documenté, accepté par l'enseignante).
+**Jeu de données :** « Bases de données annuelles des accidents corporels de la circulation routière », année 2024 (https://www.data.gouv.fr/fr/datasets/53698f4ca3a729239d2036df/), Licence Ouverte, téléchargé le 2026-11-28. Fichiers complets : 33,8 Mo. **Sous-ensemble utilisé : département 75 (Paris), 4 191 accidents, 2 731 148 octets (2,73 Mo)**, extrait par `src/filter_subset.py`.
 
 **Problématique :** À Paris en 2024, quels facteurs (type de véhicule, heure, vitesse maximale autorisée, âge) sont associés à une blessure grave (tué ou hospitalisé) parmi les personnes impliquées dans des accidents corporels ? Nous calculons des taux de blessures graves et des odds ratios sur les données nettoyées et jointes. Les principaux chiffres sont vérifiés de façon indépendante sur les fichiers bruts.
 
