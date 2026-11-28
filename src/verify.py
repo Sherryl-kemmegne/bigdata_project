@@ -5,7 +5,7 @@ No silver or gold table is used for the recomputation: the raw files are read wi
 module (no DuckDB), people are matched to their accident hour through Num_Acc, and the
 serious-injury rates are recomputed by hand. The gold Parquet is read only to compare.
 
-Usage : python3 src/verify.py --bronze data/raw --gold data/gold
+Usage : python3 src/verify.py --bronze data/raw --gold data/gold   (--gold may be an s3:// prefix)
 Needs : pip install duckdb   (only to read the gold Parquet file)
 Exit code 0 if every check passes.
 """
@@ -14,9 +14,8 @@ import csv
 import sys
 from pathlib import Path
 
-import duckdb
-
 from common import banner
+from run_silver import connect
 
 
 def read(path):
@@ -48,8 +47,8 @@ def main():
         ("catu", "1"): rate(lambda u: u["catu"].strip() == "1"),  # drivers
     }
 
-    con = duckdb.connect()
-    gold = Path(args.gold)
+    con = connect(args.gold)  # handles s3:// through the Onyxia environment variables
+    gold = args.gold.rstrip("/")
     rows = con.sql(f"SELECT factor, level, people, serious_people, serious_rate_pct "
                    f"FROM read_parquet('{gold}/gold_serious_rate_by_factor.parquet')").fetchall()
     got = {(f, l): (p, s, r) for f, l, p, s, r in rows}
