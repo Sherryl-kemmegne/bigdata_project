@@ -76,9 +76,10 @@ def session():
          .config("spark.sql.shuffle.partitions", "4")
          .config("spark.ui.showConsoleProgress", "false")
          .config("spark.hadoop.fs.s3a.endpoint", endpoint)
-         .config("spark.hadoop.fs.s3a.path.style.access", "true")
-         .config("spark.hadoop.fs.s3a.access.key", os.environ["AWS_ACCESS_KEY_ID"])
-         .config("spark.hadoop.fs.s3a.secret.key", os.environ["AWS_SECRET_ACCESS_KEY"]))
+         .config("spark.hadoop.fs.s3a.path.style.access", "true"))
+    if os.environ.get("AWS_ACCESS_KEY_ID"):  # S3 credentials are only needed for s3:// paths
+        b = (b.config("spark.hadoop.fs.s3a.access.key", os.environ["AWS_ACCESS_KEY_ID"])
+             .config("spark.hadoop.fs.s3a.secret.key", os.environ["AWS_SECRET_ACCESS_KEY"]))
     if os.environ.get("AWS_SESSION_TOKEN"):
         b = (b.config("spark.hadoop.fs.s3a.session.token", os.environ["AWS_SESSION_TOKEN"])
              .config("spark.hadoop.fs.s3a.aws.credentials.provider",
