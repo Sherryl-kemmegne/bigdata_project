@@ -67,6 +67,31 @@ def factor_table(df, col):
     return rows, p
 
 
+def label(name):
+    return (name.replace("C(veh_group, Treatment('car_or_van'))[T.", "vehicle: ")
+            .replace("C(age_band, Treatment('4_35_49'))[T.", "age: ")
+            .replace("C(vma_group, Treatment('2_30'))[T.", "speed limit: ").replace("]", ""))
+
+
+def fit_models(df):
+    """Two logistic regressions with standard errors clustered by accident. Returns [(title, data, fit)].
+    Model A: vehicle group, night, speed limit, everyone. Model B: the same plus age, people with a known age.
+    The 28 people in 'other_or_unknown' vehicles are left out (0 serious, not estimable). Age is missing for
+    380 people, all unharmed (mostly the other driver), so age is only in model B."""
+    base = df[(df["veh_group"] != "other_or_unknown") & (df["vma_group"] != "unknown")].copy()
+    base["acc"] = base["Num_Acc"].astype("category").cat.codes
+    veh = "C(veh_group, Treatment('car_or_van'))"
+    vma = "C(vma_group, Treatment('2_30'))"
+    models = [("A: everyone", base, f"serious ~ {veh} + night + {vma}"),
+              ("B: age known", base[base["age_band"] != "unknown"],
+               f"serious ~ {veh} + night + {vma} + C(age_band, Treatment('4_35_49'))")]
+    out = []
+    for title, data, formula in models:
+        fit = smf.logit(formula, data=data).fit(disp=False, cov_type="cluster", cov_kwds={"groups": data["acc"]})
+        out.append((title, data, fit))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gold", required=True)
@@ -88,28 +113,14 @@ def main():
             print(f"   {lvl:28s} n={cnt:5d} serious={ser:4d} rate={rate:5.2f}%  CI {lo:5.2f} to {hi:5.2f}  {flag}")
         print()
 
-    # Multivariable models: vehicle group, night, speed limit (A, everyone) and + age (B, age known).
-    # The 28 people in 'other_or_unknown' vehicles are left out: 0 serious, the model cannot estimate them.
-    # Age is missing for 380 people, all unharmed (mostly the other driver), so age is only in model B.
-    base = df[(df["veh_group"] != "other_or_unknown") & (df["vma_group"] != "unknown")].copy()
-    base["acc"] = base["Num_Acc"].astype("category").cat.codes
-    veh = "C(veh_group, Treatment('car_or_van'))"
-    vma = "C(vma_group, Treatment('2_30'))"
-    models = [] if args.part == "tables" else [("A: everyone", base, f"serious ~ {veh} + night + {vma}"),
-              ("B: age known", base[base["age_band"] != "unknown"],
-               f"serious ~ {veh} + night + {vma} + C(age_band, Treatment('4_35_49'))")]
-    for title, data, formula in models:
-        fit = smf.logit(formula, data=data).fit(disp=False, cov_type="cluster", cov_kwds={"groups": data["acc"]})
+    for title, data, fit in ([] if args.part == "tables" else fit_models(df)):
         ci = fit.conf_int()
         print(f"== logistic regression {title}: {len(data)} people, {int(data['serious'].sum())} serious, "
               f"{data['Num_Acc'].nunique()} accidents, converged={fit.mle_retvals['converged']}")
         for name in fit.params.index[1:]:
-            label = (name.replace("C(veh_group, Treatment('car_or_van'))[T.", "vehicle: ")
-                     .replace("C(age_band, Treatment('4_35_49'))[T.", "age: ")
-                     .replace("C(vma_group, Treatment('2_30'))[T.", "speed limit: ").replace("]", ""))
-            print(f"   {label:38s} OR={math.exp(fit.params[name]):6.2f}  CI {math.exp(ci.loc[name, 0]):5.2f} to {math.exp(ci.loc[name, 1]):6.2f}  p={fit.pvalues[name]:.3f}")
+            print(f"   {label(name):38s} OR={math.exp(fit.params[name]):6.2f}  CI {math.exp(ci.loc[name, 0]):5.2f} to {math.exp(ci.loc[name, 1]):6.2f}  p={fit.pvalues[name]:.3f}")
         print("   odds ratios, 95% CI, SE clustered by accident; reference: car or van, speed limit 30, daytime"
-              + (", age 35 to 49" if "age_band" in formula else ""))
+              + (", age 35 to 49" if "age_band" in fit.model.formula else ""))
         print()
 
 
