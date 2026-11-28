@@ -20,8 +20,8 @@ SELECT
   hour(TRY_CAST(hrmn AS TIME)) AS accident_hour,
   toint(lum) AS lum, nr(dep) AS dep, nr(com) AS com, toint(agg) AS agg,
   toint("int") AS intersection, toint(atm) AS atm, toint(col) AS collision, nr(adr) AS adr,
-  TRY_CAST(replace(nr(lat), ',', '.') AS DOUBLE) AS lat,
-  TRY_CAST(replace(nr(long), ',', '.') AS DOUBLE) AS lon
+  TRY_CAST(replace(nr("lat"), ',', '.') AS DOUBLE) AS lat,
+  TRY_CAST(replace(nr("long"), ',', '.') AS DOUBLE) AS lon
 FROM raw_caract;
 
 -- One row per accident and road (an accident at a junction has two rows in the source).
