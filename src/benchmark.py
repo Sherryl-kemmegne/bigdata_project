@@ -11,6 +11,7 @@ Needs : duckdb, pyspark.  Use --engines duckdb to skip Spark (local test).
 """
 import argparse
 import statistics
+from pathlib import Path
 import time
 
 from common import banner
@@ -46,6 +47,10 @@ def main():
     banner("benchmark: DuckDB vs PySpark, same silver step")
     out = args.out.rstrip("/")
     engines = args.engines.split(",")
+    if not out.startswith("s3://"):
+        for e in engines:
+            for i in range(1, args.runs + 1):
+                Path(f"{out}/{e}_run{i}").mkdir(parents=True, exist_ok=True)
     result = {}
 
     if "duckdb" in engines:
