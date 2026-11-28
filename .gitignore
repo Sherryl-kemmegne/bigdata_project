@@ -1,0 +1,5 @@
+# working data, never committed (raw size limit 1 to 5 Mo; the files are rebuilt by src/filter_subset.py)
+full_2024/
+data/
+__pycache__/
+*.pyc
