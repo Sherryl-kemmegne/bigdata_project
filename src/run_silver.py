@@ -30,6 +30,18 @@ def connect(*paths):
     return con
 
 
+def build(con, bronze, silver):
+    """Run silver.sql and write the 4 tables as Parquet. Returns (seconds, {table: rows})."""
+    sql = (Path(__file__).with_name("silver.sql")).read_text().replace("{bronze}", bronze.rstrip("/"))
+    t0 = time.perf_counter()
+    con.sql(sql)
+    counts = {}
+    for t in TABLES:
+        con.sql(f"COPY {t} TO '{silver.rstrip('/')}/{t}.parquet' (FORMAT PARQUET)")
+        counts[t] = con.sql(f"SELECT count(*) FROM {t}").fetchall()[0][0]
+    return time.perf_counter() - t0, counts
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bronze", required=True)
@@ -40,13 +52,10 @@ def main():
         Path(args.silver).mkdir(parents=True, exist_ok=True)
 
     con = connect(args.bronze, args.silver)
-    sql = (Path(__file__).with_name("silver.sql")).read_text().replace("{bronze}", args.bronze.rstrip("/"))
-    t0 = time.perf_counter()
-    con.sql(sql)
-    for t in TABLES:
-        con.sql(f"COPY {t} TO '{args.silver.rstrip('/')}/{t}.parquet' (FORMAT PARQUET)")
-        print(f"{t:18s} {con.sql(f'SELECT count(*) FROM {t}').fetchall()[0][0]:7d} rows")
-    print(f"silver built in {time.perf_counter() - t0:.2f} s")
+    seconds, counts = build(con, args.bronze, args.silver)
+    for t, n in counts.items():
+        print(f"{t:18s} {n:7d} rows")
+    print(f"silver built in {seconds:.2f} s")
 
 
 if __name__ == "__main__":
