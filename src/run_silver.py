@@ -14,6 +14,8 @@ from pathlib import Path
 
 import duckdb
 
+from common import banner
+
 TABLES = ["silver_caract", "silver_lieux", "silver_usagers", "silver_vehicules"]
 
 
@@ -33,6 +35,7 @@ def main():
     ap.add_argument("--bronze", required=True)
     ap.add_argument("--silver", required=True)
     args = ap.parse_args()
+    banner("run_silver: build silver tables")
     if not args.silver.startswith("s3://"):
         Path(args.silver).mkdir(parents=True, exist_ok=True)
 

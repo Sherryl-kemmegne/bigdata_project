@@ -17,6 +17,8 @@ import hashlib
 import sys
 from pathlib import Path
 
+from common import banner
+
 FILES = ["caract", "lieux", "usagers", "vehicules"]
 YEAR = "2024"
 
@@ -42,6 +44,7 @@ def main():
     ap.add_argument("--output", required=True, help="folder for the subset files (created if missing)")
     ap.add_argument("--dep", default="75", help="departement code to keep (default 75, Paris)")
     args = ap.parse_args()
+    banner("filter_subset: extract the subset")
 
     src, dst = Path(args.input), Path(args.output)
     dst.mkdir(parents=True, exist_ok=True)

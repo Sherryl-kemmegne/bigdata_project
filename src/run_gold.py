@@ -9,6 +9,7 @@ import argparse
 import time
 from pathlib import Path
 
+from common import banner
 from run_silver import connect
 
 TABLES = ["gold_person_accident", "gold_serious_rate_by_factor"]
@@ -19,6 +20,7 @@ def main():
     ap.add_argument("--silver", required=True)
     ap.add_argument("--gold", required=True)
     args = ap.parse_args()
+    banner("run_gold: build gold tables")
     if not args.gold.startswith("s3://"):
         Path(args.gold).mkdir(parents=True, exist_ok=True)
 

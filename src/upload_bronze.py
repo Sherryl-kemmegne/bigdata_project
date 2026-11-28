@@ -15,6 +15,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from common import banner
+
 PREFIX = "accidents/bronze/year=2024/dep=75/"
 
 
@@ -34,6 +36,7 @@ def main():
     ap.add_argument("--prefix", default=PREFIX)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+    banner("upload_bronze: upload raw files to S3")
 
     files = sorted(Path(args.input).glob("*-2024-dep75.csv"))
     if len(files) != 4:

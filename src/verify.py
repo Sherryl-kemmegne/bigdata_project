@@ -16,6 +16,8 @@ from pathlib import Path
 
 import duckdb
 
+from common import banner
+
 
 def read(path):
     with open(path, encoding="utf-8", newline="") as f:
@@ -28,6 +30,7 @@ def main():
     ap.add_argument("--bronze", required=True)
     ap.add_argument("--gold", required=True)
     args = ap.parse_args()
+    banner("verify: independent check from the raw CSV")
     b = Path(args.bronze)
 
     caract = read(b / "caract-2024-dep75.csv")
