@@ -19,7 +19,8 @@ from run_silver import TABLES, build as build_duckdb, connect
 
 
 def parity(out, runs):
-    """Compare the first DuckDB output with the first Spark output (counts and aggregates)."""
+    """Compare the first DuckDB output with the first Spark output (counts and aggregates).
+    Spark writes each table as a folder of part files, hence the /*.parquet pattern."""
     con = connect(out)
     checks = {
         "silver_caract": "count(*), round(sum(lat), 6), round(sum(lon), 6), count(accident_hour), sum(accident_hour)",
@@ -30,7 +31,7 @@ def parity(out, runs):
     ok = True
     for t, agg in checks.items():
         d = con.sql(f"SELECT {agg} FROM read_parquet('{out}/duckdb_run1/{t}.parquet')").fetchall()[0]
-        s = con.sql(f"SELECT {agg} FROM read_parquet('{out}/spark_run1/{t}.parquet')").fetchall()[0]
+        s = con.sql(f"SELECT {agg} FROM read_parquet('{out}/spark_run1/{t}.parquet/*.parquet')").fetchall()[0]
         same = tuple(map(float, d)) == tuple(map(float, s))
         ok &= same
         print(f"{'SAME' if same else 'DIFF':5s} {t:18s} duckdb={d} spark={s}")
